@@ -1,23 +1,62 @@
 """
-Load Balancer Simulator
+Load Balancer Simulator (Enhanced Version)
 
-This single-file Python simulator demonstrates network traffic from multiple client nodes to
-multiple backend servers in two modes:
-  1) Direct (no load balancer) - each client sends requests directly to a server chosen by
-     a simple (possibly imbalanced) policy.
-  2) With load balancer - clients send to a LoadBalancer which distributes requests using
-     strategies such as round-robin, least-connections, or weighted round-robin.
 
-Features:
-- Asynchronous request generation and processing (asyncio)
-- Poisson arrivals (exponential inter-arrival times) and exponential service times
-- Collects stats: requests per server, average latency, queue lengths, dropped requests
-- Simple configurable parameters (number of clients, servers, rates, strategy)
+This simulator models network traffic between client nodes and backend servers using two modes:
 
-How to run:
-    python simulator_load_balancer.py
 
-You can modify the CONFIG dict at the top of the file to change simulation parameters.
+1) Direct (no load balancer)
+- Each client sends requests directly to a server.
+- Server choice is biased and naive, simulating poor DNS round‑robin or client-side hashing.
+- Results in imbalanced load, queue overflows, and dropped requests.
+
+
+2) Load Balancer Mode
+The load balancer receives all requests and distributes them among servers using strategies:
+
+
+• **Round Robin**
+- Sends each incoming request to the next server in a cyclic order.
+- Ensures basic fairness, but does NOT consider server load or queue length.
+
+
+• **Least Connections**
+- Always sends the request to the server with the smallest number of queued+processing requests.
+- Adaptive and smarter. Performs best during uneven load or bursts.
+
+
+• **Weighted Round Robin**
+- Each server has a weight based on capacity or hardware power.
+- Servers with higher weight receive more requests.
+
+
+--- AUTOSCALING EXTENSION (NEW) ---
+This enhanced simulator implements a basic **autoscaling model** inspired by AWS Auto Scaling:
+
+
+• A monitor loop periodically checks server loads.
+• If the average load exceeds a threshold (e.g., >80%), a new server is added.
+• If load is low (e.g., <20%), a server is removed.
+• Servers gracefully shut down after processing queued requests.
+
+
+This allows realistic behaviour similar to Kubernetes Horizontal Pod Autoscalers or AWS EC2 autoscaling groups.
+
+
+----------------------------------
+FEATURES:
+- Async concurrency with asyncio
+- Poisson arrivals (exponential inter-arrival)
+- Exponential service time
+- Server congestion simulation
+- Autoscaling up/down
+- Load balancing strategies
+
+
+Run with:
+python simulator_load_balancer.py
+
+
 
 """
 
